@@ -1,0 +1,17 @@
+# MMMS – Masjid Mahalla Management System
+# Combined Requirements (SQLite + FastAPI)
+
+# ── Web Framework ─────────────────────────────────────────────────
+fastapi>=0.104.0
+uvicorn[standard]>=0.23.2
+
+# ── Database External Sync ────────────────────────────────────────
+supabase>=2.3.0
+
+# ── Utilities ─────────────────────────────────────────────────────
+python-dotenv>=1.0.0        # .env file loading
+Pillow>=10.3.0              # Image handling (member photos etc.)
+openpyxl>=3.1.0             # Excel report export
+reportlab>=4.1.0            # PDF report generation
+requests>=2.31.0            # HTTP client (AlAdhan prayer times API)
+hijri-converter>=2.3.0      # Gregorian ↔ Hijri date conversion
