@@ -3,6 +3,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from src.controllers.student_controller import StudentController
 from src.controllers.member_controller import MemberController
 from src.controllers.finance_controller import FinanceController
+from src.controllers.family_controller import FamilyController
+from src.controllers.auth_controller import AuthController
+from pydantic import BaseModel
 
 app = FastAPI(title="Qalam-Al-Masjid API", description="API for Masjid Management")
 
@@ -14,6 +17,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
 
 @app.get("/")
 def read_root():
@@ -34,6 +41,33 @@ def get_members():
 @app.get("/finance")
 def get_finance():
     return FinanceController.get_dashboard_data()
+
+@app.get("/families")
+def get_families():
+    return FamilyController.get_all_families()
+
+from src.controllers.teacher_controller import TeacherController
+from src.controllers.class_controller import ClassController
+from src.controllers.marklist_controller import MarklistController
+
+@app.get("/teachers")
+def get_teachers():
+    return TeacherController.get_all_teachers()
+
+@app.get("/classes")
+def get_classes():
+    return ClassController.get_classes()
+
+@app.get("/marklists")
+def get_marklists():
+    return MarklistController.get_all_marklists()
+
+@app.post("/login")
+def login(req: LoginRequest):
+    user = AuthController.authenticate(req.username, req.password)
+    if user:
+        return {"status": "success", "user": user}
+    return {"status": "error", "message": "Invalid username or password."}
 
 if __name__ == "__main__":
     import uvicorn
