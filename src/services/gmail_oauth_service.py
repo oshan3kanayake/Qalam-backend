@@ -13,9 +13,13 @@ import urllib.error
 from http.server import HTTPServer, BaseHTTPRequestHandler
 
 # ── OAuth2 Credentials (Desktop App) ─────────────────────────────────────────
-CLIENT_ID     = "755274021046-4te7858autribgb2r7m394gi73t48l2e.apps.googleusercontent.com"
-CLIENT_SECRET = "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"
-REDIRECT_URI  = "http://localhost:8080/callback"
+# Secrets are read from environment variables (.env) — never hard-code them in
+# source, or GitHub push protection will (correctly) block the push.
+import os
+
+CLIENT_ID     = os.getenv("GOOGLE_CLIENT_ID", "")
+CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
+REDIRECT_URI  = os.getenv("GOOGLE_REDIRECT_URI", "http://localhost:8080/callback")
 SCOPES        = ["https://mail.google.com/"]
 
 
