@@ -8,6 +8,9 @@ uvicorn[standard]>=0.23.2
 # ── Database External Sync ────────────────────────────────────────
 supabase>=2.3.0
 
+# ── Security ──────────────────────────────────────────────────────
+bcrypt>=4.1.0               # Password hashing (src/utils/security.py)
+
 # ── Utilities ─────────────────────────────────────────────────────
 python-dotenv>=1.0.0        # .env file loading
 Pillow>=10.3.0              # Image handling (member photos etc.)
@@ -15,3 +18,11 @@ openpyxl>=3.1.0             # Excel report export
 reportlab>=4.1.0            # PDF report generation
 requests>=2.31.0            # HTTP client (AlAdhan prayer times API)
 hijri-converter>=2.3.0      # Gregorian ↔ Hijri date conversion
+
+# ── Testing (dev only) ────────────────────────────────────────────
+pytest>=8.0.0              # Run the API test-suite in tests/
+httpx>=0.27.0              # Required by FastAPI's TestClient
+
+# NOTE: PyQt6 is intentionally NOT listed here. It is only used by the legacy
+# desktop UI validators in src/utils/validators.py, which import it lazily.
+# The FastAPI backend runs without it.

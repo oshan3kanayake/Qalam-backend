@@ -13,6 +13,8 @@ from src.controllers.settings_controller import SettingsController
 from src.controllers.prayer_time_controller import PrayerTimeController
 from src.controllers.event_controller import EventController
 from src.controllers.attendance_controller import AttendanceController
+from src.controllers.volunteer_controller import VolunteerController
+from src.controllers.booking_controller import BookingController
 from pydantic import BaseModel
 from typing import Optional, List
 
@@ -92,6 +94,13 @@ def update_student(student_id: str, data: dict = Body(...)):
 def get_members():
     return MemberController.get_all_members()
 
+@app.get("/members/{member_id}")
+def get_member(member_id: str):
+    try:
+        return MemberController.get_member_by_id(member_id)
+    except (ValueError, RuntimeError) as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
 @app.post("/members")
 def add_member(data: dict = Body(...)):
     try:
@@ -116,13 +125,19 @@ def get_dashboard():
     from src.database.local_db import DatabaseManager
     db = DatabaseManager()
     
-    students = db.fetchone("SELECT COUNT(*) as c FROM students")['c']
-    members = db.fetchone("SELECT COUNT(*) as c FROM users")['c']
-    events = db.fetchone("SELECT COUNT(*) as c FROM islamic_events WHERE status = 'Planning'")['c']
+    students_row = db.fetchone("SELECT COUNT(*) as c FROM students")
+    students = students_row['c'] if students_row else 0
+    members_row = db.fetchone("SELECT COUNT(*) as c FROM users")
+    members = members_row['c'] if members_row else 0
+    events_row = db.fetchone("SELECT COUNT(*) as c FROM islamic_events WHERE status = 'Planning'")
+    events = events_row['c'] if events_row else 0
+
+    finance_total = "Rs. 0"
     try:
         finance = FinanceController.get_dashboard_data()
-        kpis = finance.get("kpis", [])
-        finance_total = kpis[0][1] if kpis else "Rs. 0"
+        kpis = finance.get("kpis", []) if isinstance(finance, dict) else []
+        if kpis and len(kpis[0]) > 1:
+            finance_total = kpis[0][1]
     except Exception:
         finance_total = "Rs. 0"
     
@@ -163,6 +178,13 @@ def update_family(family_id: str, data: dict = Body(...)):
 @app.get("/teachers")
 def get_teachers():
     return TeacherController.get_all_teachers()
+
+@app.get("/teachers/{teacher_id}")
+def get_teacher(teacher_id: str):
+    try:
+        return TeacherController.get_teacher_by_id(teacher_id)
+    except (ValueError, RuntimeError) as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 @app.post("/teachers")
 def add_teacher(data: dict = Body(...)):
@@ -243,9 +265,15 @@ def get_events():
 def add_event(data: dict = Body(...)):
     try:
         result = EventController.add_event(
-            data.get("name", ""), data.get("date_greg", ""), data.get("date_hijri", ""),
-            data.get("time", ""), data.get("location", ""), data.get("event_type", ""),
-            data.get("description", "")
+            name=data.get("name", ""),
+            date_greg=data.get("date_greg", ""),
+            date_hijri=data.get("date_hijri", ""),
+            time=data.get("time", ""),
+            location=data.get("location", ""),
+            budget=data.get("budget", 0),
+            status=data.get("status", "Planning"),
+            description=data.get("description", ""),
+            created_by=data.get("created_by", ""),
         )
         return {"status": "success", "event_id": result}
     except (ValueError, RuntimeError) as e:
@@ -260,6 +288,80 @@ def delete_event(event_id: str):
         raise HTTPException(status_code=400, detail=str(e))
 
 # ── Auth ──────────────────────────────────────────────────────────
+# ── Volunteers CRUD ──────────────────────────────────
+@app.get("/volunteers")
+def get_volunteers():
+    return VolunteerController.get_all_volunteers()
+
+@app.get("/volunteers/{volunteer_id}")
+def get_volunteer(volunteer_id: str):
+    try:
+        return VolunteerController.get_volunteer_by_id(volunteer_id)
+    except (ValueError, RuntimeError) as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.post("/volunteers")
+def add_volunteer(data: dict = Body(...)):
+    try:
+        result = VolunteerController.add_volunteer(data)
+        return {"status": "success", "volunteer_id": result}
+    except (ValueError, RuntimeError) as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.put("/volunteers/{volunteer_id}")
+def update_volunteer(volunteer_id: str, data: dict = Body(...)):
+    try:
+        data["id"] = volunteer_id
+        result = VolunteerController.update_volunteer(data)
+        return {"status": "success", "result": result}
+    except (ValueError, RuntimeError) as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.delete("/volunteers/{volunteer_id}")
+def delete_volunteer(volunteer_id: str):
+    try:
+        VolunteerController.delete_volunteer(volunteer_id)
+        return {"status": "success"}
+    except (ValueError, RuntimeError) as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+# ── Facility Bookings CRUD ────────────────────────────
+@app.get("/bookings")
+def get_bookings():
+    return BookingController.get_all_bookings()
+
+@app.get("/bookings/{booking_id}")
+def get_booking(booking_id: str):
+    try:
+        return BookingController.get_booking_by_id(booking_id)
+    except (ValueError, RuntimeError) as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.post("/bookings")
+def add_booking(data: dict = Body(...)):
+    try:
+        result = BookingController.add_booking(data)
+        return {"status": "success", "booking_id": result}
+    except (ValueError, RuntimeError) as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.put("/bookings/{booking_id}")
+def update_booking(booking_id: str, data: dict = Body(...)):
+    try:
+        data["id"] = booking_id
+        result = BookingController.update_booking(data)
+        return {"status": "success", "result": result}
+    except (ValueError, RuntimeError) as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.delete("/bookings/{booking_id}")
+def delete_booking(booking_id: str):
+    try:
+        BookingController.delete_booking(booking_id)
+        return {"status": "success"}
+    except (ValueError, RuntimeError) as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
 @app.post("/login")
 def login(req: LoginRequest):
     try:
@@ -419,6 +521,14 @@ def get_prayer_times():
         return PrayerTimeController.get_today_times()
     except Exception:
         return {}
+
+@app.put("/prayer-times")
+def update_prayer_times(data: dict = Body(...)):
+    try:
+        result = PrayerTimeController.update_times(data)
+        return {"status": "success", "result": result}
+    except (ValueError, RuntimeError) as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 if __name__ == "__main__":
     import uvicorn

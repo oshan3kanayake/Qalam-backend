@@ -471,6 +471,39 @@ CREATE TABLE IF NOT EXISTS oauth_tokens (
     expires_at DATETIME,
     PRIMARY KEY (provider)
 );
+
+CREATE TABLE IF NOT EXISTS volunteers (
+    volunteer_id TEXT PRIMARY KEY,
+    branch_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    phone TEXT,
+    email TEXT,
+    role TEXT,
+    skills TEXT,
+    availability TEXT,
+    status TEXT DEFAULT 'Active',
+    notes TEXT,
+    joined_date TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (branch_id) REFERENCES masjid_branches(branch_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS facility_bookings (
+    booking_id TEXT PRIMARY KEY,
+    branch_id TEXT NOT NULL,
+    facility TEXT NOT NULL,
+    requester_name TEXT NOT NULL,
+    requester_contact TEXT,
+    booking_date TEXT,
+    start_time TEXT,
+    end_time TEXT,
+    purpose TEXT,
+    attendees INTEGER DEFAULT 0,
+    status TEXT DEFAULT 'Pending',
+    notes TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (branch_id) REFERENCES masjid_branches(branch_id) ON DELETE CASCADE
+);
 """
 
 
