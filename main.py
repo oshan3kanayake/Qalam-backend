@@ -119,13 +119,18 @@ def get_dashboard():
     students = db.fetchone("SELECT COUNT(*) as c FROM students")['c']
     members = db.fetchone("SELECT COUNT(*) as c FROM users")['c']
     events = db.fetchone("SELECT COUNT(*) as c FROM islamic_events WHERE status = 'Planning'")['c']
-    finance = FinanceController.get_dashboard_data()
+    try:
+        finance = FinanceController.get_dashboard_data()
+        kpis = finance.get("kpis", [])
+        finance_total = kpis[0][1] if kpis else "Rs. 0"
+    except Exception:
+        finance_total = "Rs. 0"
     
     return {
         "students": students,
         "members": members,
         "upcoming_events": events,
-        "finance_total": finance[0][0][1] if finance and finance[0] else "Rs. 0"
+        "finance_total": finance_total
     }
 
 @app.get("/finance")
